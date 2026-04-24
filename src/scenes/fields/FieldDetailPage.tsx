@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from "react";
+import { useParams, useNavigate } from "react-router-dom";
 import {
   Box,
   Paper,
@@ -14,20 +14,20 @@ import {
   Select,
   MenuItem,
   Divider,
-} from '@mui/material';
-import { Save as SaveIcon, ArrowBack as BackIcon } from '@mui/icons-material';
-import { useForm, Controller } from 'react-hook-form';
-import { fieldsApi, Field, UpdateFieldData } from '../../api/fields';
-import { useAuth } from '../../auth/AuthContext';
-import StatusChip from '../../components/StatusChip';
-import { getAgents, User } from '../../api/users';
+} from "@mui/material";
+import { Save as SaveIcon, ArrowBack as BackIcon } from "@mui/icons-material";
+import { useForm, Controller } from "react-hook-form";
+import { fieldsApi, Field, UpdateFieldData } from "../../api/fields";
+import { useAuth } from "../../auth/AuthContext";
+import StatusChip from "../../components/StatusChip";
+import { getAgents, User } from "../../api/users";
 
 interface FieldFormData {
   name: string;
   cropType: string;
   plantingDate: string;
-  stage: 'PLANTED' | 'GROWING' | 'READY' | 'HARVESTED';
-  notes: string ;
+  stage: "PLANTED" | "GROWING" | "READY" | "HARVESTED";
+  notes: string;
   assignedToId: string;
 }
 
@@ -44,7 +44,12 @@ const FieldDetailPage: React.FC = () => {
   const [agentsLoading, setAgentsLoading] = useState(false);
   const [agentsError, setAgentsError] = useState<string | null>(null);
 
-  const { control, handleSubmit, reset, formState: { isDirty } } = useForm<FieldFormData>();
+  const {
+    control,
+    handleSubmit,
+    reset,
+    formState: { isDirty },
+  } = useForm<FieldFormData>();
 
   useEffect(() => {
     const fetchFieldAndAgents = async () => {
@@ -54,11 +59,12 @@ const FieldDetailPage: React.FC = () => {
         reset({
           name: fieldResponse.data.name,
           cropType: fieldResponse.data.cropType,
-          // Ensure plantingDate is in YYYY-MM-DD format for input type="date"
-          plantingDate: fieldResponse.data.plantingDate ? fieldResponse.data.plantingDate.split('T')[0] : '',
+          plantingDate: fieldResponse.data.plantingDate
+            ? fieldResponse.data.plantingDate.split("T")[0]
+            : "",
           stage: fieldResponse.data.stage,
-          notes: fieldResponse.data.notes || '',
-          assignedToId: fieldResponse.data.assignedTo?.id || '',
+          notes: fieldResponse.data.notes || "",
+          assignedToId: fieldResponse.data.assignedTo?.id || "",
         });
 
         if (isAdmin) {
@@ -67,13 +73,15 @@ const FieldDetailPage: React.FC = () => {
             const fetchedAgents = await getAgents();
             setAgents(fetchedAgents);
           } catch (err: any) {
-            setAgentsError(err.response?.data?.message || 'Failed to load agents');
+            setAgentsError(
+              err.response?.data?.message || "Failed to load agents"
+            );
           } finally {
             setAgentsLoading(false);
           }
         }
       } catch (err: any) {
-        setError(err.response?.data?.message || 'Failed to load field');
+        setError(err.response?.data?.message || "Failed to load field");
       } finally {
         setLoading(false);
       }
@@ -84,13 +92,15 @@ const FieldDetailPage: React.FC = () => {
   const onSubmit = async (data: FieldFormData) => {
     if (!field) return;
     setSaving(true);
-    setError(null); // Clear previous errors
-    setSuccessMessage(null); // Clear previous success messages
+    setError(null);
+    setSuccessMessage(null);
     try {
       const updateData: UpdateFieldData = {
-        name: data.name,
-        cropType: data.cropType,
-        plantingDate: new Date(data.plantingDate).toISOString(),
+        name: isAdmin ? data.name : undefined,
+        cropType: isAdmin ? data.cropType : undefined,
+        plantingDate: isAdmin
+          ? new Date(data.plantingDate).toISOString()
+          : undefined,
         stage: data.stage,
         notes: data.notes || "",
         assignedToId: isAdmin ? data.assignedToId || null : undefined,
@@ -100,27 +110,32 @@ const FieldDetailPage: React.FC = () => {
       reset({
         name: response.data.name,
         cropType: response.data.cropType,
-        plantingDate: response.data.plantingDate.split('T')[0],
+        plantingDate: response.data.plantingDate.split("T")[0],
         stage: response.data.stage,
-        notes: response.data.notes || '',
-        assignedToId: response.data.assignedTo?.id || '',
+        notes: response.data.notes || "",
+        assignedToId: response.data.assignedTo?.id || "",
       });
-      setSuccessMessage('Field updated successfully!'); // Set success message
+      setSuccessMessage("Field updated successfully!");
 
-      // Clear success message after a few seconds
       setTimeout(() => {
         setSuccessMessage(null);
       }, 3000);
     } catch (err: any) {
-      setError(err.response?.data?.message || 'Update failed');
+      setError(err.response?.data?.message || "Update failed");
     } finally {
       setSaving(false);
     }
   };
 
-  if (loading || agentsLoading) { // Check both loading states
+  if (loading || agentsLoading) {
+    // Check both loading states
     return (
-      <Box display="flex" justifyContent="center" alignItems="center" minHeight="60vh">
+      <Box
+        display="flex"
+        justifyContent="center"
+        alignItems="center"
+        minHeight="60vh"
+      >
         <CircularProgress />
       </Box>
     );
@@ -129,9 +144,9 @@ const FieldDetailPage: React.FC = () => {
   if (error && !field) {
     return <Alert severity="error">{error}</Alert>;
   }
-  // Display agentsError if there is one and the field didn't load successfully
+
   if (agentsError && !field && !agentsLoading) {
-      return <Alert severity="error">{agentsError}</Alert>;
+    return <Alert severity="error">{agentsError}</Alert>;
   }
 
   if (!field) return null;
@@ -143,24 +158,39 @@ const FieldDetailPage: React.FC = () => {
   return (
     <Box>
       <Box display="flex" alignItems="center" mb={3}>
-        <Button startIcon={<BackIcon />} onClick={() => navigate('/fields')} sx={{ mr: 2 }}>
+        <Button
+          startIcon={<BackIcon />}
+          onClick={() => navigate("/fields")}
+          sx={{ mr: 2 }}
+        >
           Back
         </Button>
         <Typography variant="h4">{field.name}</Typography>
         <Box ml={2}>
           <StatusChip status={field.status} />
         </Box>
-        {field.assignedTo?.email && ( // Display assigned agent's email if available
-            <Typography variant="body1" color="text.secondary" ml={2}>
-              Assigned to: {field.assignedTo.email}
-            </Typography>
+        {field.assignedTo?.email && (
+          <Typography variant="body1" color="text.secondary" ml={2}>
+            Assigned to: {field.assignedTo.email}
+          </Typography>
         )}
       </Box>
-
-      {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
-      {agentsError && <Alert severity="error" sx={{ mb: 2 }}>{agentsError}</Alert>} {/* Display agents error */}
-      {successMessage && <Alert severity="success" sx={{ mb: 2 }}>{successMessage}</Alert>}
-
+      {error && (
+        <Alert severity="error" sx={{ mb: 2 }}>
+          {error}
+        </Alert>
+      )}
+      {agentsError && (
+        <Alert severity="error" sx={{ mb: 2 }}>
+          {agentsError}
+        </Alert>
+      )}{" "}
+      {/* Display agents error */}
+      {successMessage && (
+        <Alert severity="success" sx={{ mb: 2 }}>
+          {successMessage}
+        </Alert>
+      )}
       <Paper sx={{ p: 3 }}>
         <Box component="form" onSubmit={handleSubmit(onSubmit)}>
           <Grid container spacing={3}>
@@ -168,7 +198,7 @@ const FieldDetailPage: React.FC = () => {
               <Controller
                 name="name"
                 control={control}
-                rules={{ required: 'Field name is required' }}
+                rules={{ required: "Field name is required" }}
                 render={({ field: inputField, fieldState }) => (
                   <TextField
                     {...inputField}
@@ -185,7 +215,7 @@ const FieldDetailPage: React.FC = () => {
               <Controller
                 name="cropType"
                 control={control}
-                rules={{ required: 'Crop type is required' }}
+                rules={{ required: "Crop type is required" }}
                 render={({ field: inputField, fieldState }) => (
                   <TextField
                     {...inputField}
@@ -202,7 +232,7 @@ const FieldDetailPage: React.FC = () => {
               <Controller
                 name="plantingDate"
                 control={control}
-                rules={{ required: 'Planting date is required' }}
+                rules={{ required: "Planting date is required" }}
                 render={({ field: inputField, fieldState }) => (
                   <TextField
                     {...inputField}
@@ -221,7 +251,7 @@ const FieldDetailPage: React.FC = () => {
               <Controller
                 name="stage"
                 control={control}
-                rules={{ required: 'Stage is required' }}
+                rules={{ required: "Stage is required" }}
                 render={({ field: inputField }) => (
                   <FormControl fullWidth disabled={!canEditBasic}>
                     <InputLabel>Growth Stage</InputLabel>
@@ -243,10 +273,16 @@ const FieldDetailPage: React.FC = () => {
                   render={({ field: inputField }) => (
                     <FormControl fullWidth>
                       <InputLabel>Assigned Agent</InputLabel>
-                      <Select {...inputField} label="Assigned Agent" disabled={agentsLoading}>
+                      <Select
+                        {...inputField}
+                        label="Assigned Agent"
+                        disabled={agentsLoading}
+                      >
                         <MenuItem value="">Unassigned</MenuItem>
-                        {agents.map(agent => (
-                          <MenuItem key={agent.id} value={agent.id}>{agent.email}</MenuItem>
+                        {agents.map((agent) => (
+                          <MenuItem key={agent.id} value={agent.id}>
+                            {agent.email}
+                          </MenuItem>
                         ))}
                       </Select>
                     </FormControl>
@@ -281,7 +317,7 @@ const FieldDetailPage: React.FC = () => {
               startIcon={<SaveIcon />}
               disabled={!isDirty || saving}
             >
-              {saving ? <CircularProgress size={24} /> : 'Save Changes'}
+              {saving ? <CircularProgress size={24} /> : "Save Changes"}
             </Button>
           </Box>
         </Box>
